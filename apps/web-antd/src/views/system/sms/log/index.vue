@@ -1,0 +1,109 @@
+<!-- 短信日志列表页 -->
+<script lang="ts" setup>
+import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { SmsLogRespVO } from '#/api/system/sms/log';
+
+import { onMounted } from 'vue';
+
+import { Page, useVbenModal } from '@youxu/common-ui';
+import { download } from '@youxu/utils';
+
+import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
+import { exportSmsLog, getSmsLogPage } from '#/api/system/sms/log';
+import { $t } from '#/locales';
+
+import {
+  refreshGridRelatedData,
+  useGridColumns,
+  useGridFormSchema,
+} from './data';
+import Detail from './modules/detail.vue';
+
+const [DetailModal, detailModalApi] = useVbenModal({
+  connectedComponent: Detail,
+  destroyOnClose: true,
+});
+
+/** 查看短信日志详情 */
+function handleDetail(row: SmsLogRespVO) {
+  detailModalApi.setData(row).open();
+}
+
+/** 导出短信日志 */
+async function handleExport() {
+  const data = await exportSmsLog(await gridApi.formApi.getValues());
+  download.excel(data, '短信日志.xls');
+}
+
+const [Grid, gridApi] = useVbenVxeGrid({
+  formOptions: {
+    schema: useGridFormSchema(),
+  },
+  gridOptions: {
+    columns: useGridColumns(),
+    height: 'auto',
+    keepSource: true,
+    proxyConfig: {
+      autoLoad: false,
+      ajax: {
+        query: async ({ page }, formValues) =>
+          getSmsLogPage({
+            pageNo: page.currentPage,
+            pageSize: page.pageSize,
+            ...formValues,
+          }),
+      },
+    },
+    rowConfig: {
+      keyField: 'id',
+      isHover: true,
+    },
+    toolbarConfig: {
+      refresh: true,
+      search: true,
+    },
+  } as VxeTableGridOptions<SmsLogRespVO>,
+});
+
+/** 初始化 */
+onMounted(async () => {
+  await refreshGridRelatedData();
+  gridApi.query();
+});
+</script>
+
+<template>
+  <Page auto-content-height>
+
+    <!-- 详情弹窗 -->
+    <DetailModal />
+    <Grid table-title="短信日志列表">
+      <template #toolbar-tools>
+        <TableAction
+          :actions="[
+            {
+              label: $t('ui.actionTitle.export'),
+              type: 'primary',
+              icon: ACTION_ICON.DOWNLOAD,
+              auth: ['system:sms-log:export'],
+              onClick: handleExport,
+            },
+          ]"
+        />
+      </template>
+      <template #actions="{ row }">
+        <TableAction
+          :actions="[
+            {
+              label: $t('common.detail'),
+              type: 'link',
+              icon: ACTION_ICON.VIEW,
+              auth: ['system:sms-log:query'],
+              onClick: handleDetail.bind(null, row),
+            },
+          ]"
+        />
+      </template>
+    </Grid>
+  </Page>
+</template>

@@ -1,0 +1,51 @@
+{
+  "name": "@youxu-core/menu-ui",
+  "version": "5.8.0",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "pnpm exec tsdown",
+    "prepublishOnly": "npm run build",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "main": "./dist/index.mjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "development": "./src/index.ts",
+      "production": "./src/index.ts",
+      "default": "./dist/index.mjs"
+    }
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.mjs"
+      }
+    }
+  },
+  "dependencies": {
+    "@youxu-core/composables": "workspace:*",
+    "@youxu-core/design": "workspace:*",
+    "@youxu-core/icons": "workspace:*",
+    "@youxu-core/shadcn-ui": "workspace:*",
+    "@youxu-core/shared": "workspace:*",
+    "@youxu-core/typings": "workspace:*",
+    "@vueuse/core": "catalog:",
+    "qs": "catalog:",
+    "vue": "catalog:"
+  },
+  "devDependencies": {
+    "@types/qs": "catalog:",
+    "unplugin-vue": "catalog:"
+  }
+}

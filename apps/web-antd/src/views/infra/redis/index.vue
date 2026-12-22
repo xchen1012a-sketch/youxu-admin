@@ -1,0 +1,45 @@
+<!-- Redis 监控页 -->
+<script lang="ts" setup>
+import type { RedisMonitorRespVO } from '#/api/infra/redis';
+
+import { onMounted, ref } from 'vue';
+
+import { Page } from '@youxu/common-ui';
+
+import { Card } from 'ant-design-vue';
+
+import { getRedisMonitorInfo } from '#/api/infra/redis';
+
+import Commands from './modules/commands.vue';
+import Info from './modules/info.vue';
+import Memory from './modules/memory.vue';
+
+const redisData = ref<RedisMonitorRespVO>();
+
+/** 加载 Redis 监控信息 */
+async function loadRedisData() {
+  redisData.value = await getRedisMonitorInfo();
+}
+
+/** 初始化 */
+onMounted(loadRedisData);
+</script>
+
+<template>
+  <Page auto-content-height>
+
+    <Card title="Redis 概览">
+      <Info :redis-data="redisData" />
+    </Card>
+
+    <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+      <Card title="内存使用">
+        <Memory :redis-data="redisData" />
+      </Card>
+
+      <Card title="命令统计">
+        <Commands :redis-data="redisData" />
+      </Card>
+    </div>
+  </Page>
+</template>

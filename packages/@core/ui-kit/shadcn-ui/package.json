@@ -1,0 +1,47 @@
+{
+  "name": "@youxu-core/shadcn-ui",
+  "version": "5.8.0",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "files": [
+    "components.json",
+    "src"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "main": "./src/index.ts",
+  "module": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "development": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./src/index.ts",
+        "development": "./src/index.ts",
+        "default": "./src/index.ts"
+      }
+    }
+  },
+  "dependencies": {
+    "@lucide/vue": "catalog:",
+    "@youxu-core/composables": "workspace:*",
+    "@youxu-core/design": "workspace:*",
+    "@youxu-core/icons": "workspace:*",
+    "@youxu-core/shared": "workspace:*",
+    "@youxu-core/typings": "workspace:*",
+    "@vueuse/core": "catalog:",
+    "class-variance-authority": "catalog:",
+    "reka-ui": "catalog:",
+    "vue": "catalog:"
+  }
+}

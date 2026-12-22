@@ -1,0 +1,22 @@
+{
+  "name": "@youxu/preferences",
+  "version": "5.8.0",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "dependencies": {
+    "@youxu-core/preferences": "workspace:*",
+    "@youxu-core/typings": "workspace:*"
+  }
+}

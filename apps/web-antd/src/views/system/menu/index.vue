@@ -1,0 +1,176 @@
+<!-- 菜单树表页 -->
+<script lang="ts" setup>
+import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+import type { MenuRespVO } from '#/api/system/menu';
+
+import { ref } from 'vue';
+
+import { confirm, Page, useVbenModal } from '@youxu/common-ui';
+import { CommonStatusEnum } from '@youxu/constants';
+import { IconifyIcon } from '@youxu/icons';
+
+import { message } from 'ant-design-vue';
+
+import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
+import {
+  deleteMenu,
+  getMenu,
+  getMenuList,
+  updateMenu,
+} from '#/api/system/menu';
+import { $t } from '#/locales';
+
+import { useGridColumns, useGridFormSchema } from './data';
+import Form from './modules/form.vue';
+
+const [FormModal, formModalApi] = useVbenModal({
+  connectedComponent: Form,
+  destroyOnClose: true,
+});
+const isExpanded = ref(false);
+
+/** 刷新列表 */
+function handleRefresh() {
+  return gridApi.query();
+}
+
+/** 新增或编辑菜单 */
+function handleForm(id?: number, parentId?: number) {
+  formModalApi.setData({ id, parentId }).open();
+}
+
+/** 删除菜单 */
+async function handleDelete(row: MenuRespVO) {
+  const hideLoading = message.loading({
+    content: $t('ui.actionMessage.deleting', [row.name]),
+    duration: 0,
+  });
+  try {
+    // 发起删除
+    await deleteMenu(row.id);
+    message.success($t('ui.actionMessage.deleteSuccess', [row.name]));
+    // 刷新列表
+    handleRefresh();
+  } finally {
+    hideLoading();
+  }
+}
+
+/** 切换菜单状态 */
+async function handleStatusChange(status: number, row: MenuRespVO) {
+  const text = status === CommonStatusEnum.ENABLE ? '启用' : '停用';
+  try {
+    await confirm(`确认${text}菜单“${row.name}”吗？`);
+  } catch {
+    return false;
+  }
+  await updateMenu({ ...(await getMenu(row.id)), status });
+  message.success(`${text}成功`);
+  return true;
+}
+
+/** 展开或折叠全部菜单 */
+function handleToggleExpandAll() {
+  isExpanded.value = !isExpanded.value;
+  gridApi.grid.setAllTreeExpand(isExpanded.value);
+}
+
+const [Grid, gridApi] = useVbenVxeGrid({
+  formOptions: {
+    schema: useGridFormSchema(),
+  },
+  gridOptions: {
+    columns: useGridColumns(handleStatusChange),
+    height: 'auto',
+    keepSource: true,
+    pagerConfig: {
+      enabled: false,
+    },
+    proxyConfig: {
+      ajax: {
+        query: async (_params, formValues) => await getMenuList(formValues),
+      },
+    },
+    rowConfig: {
+      keyField: 'id',
+      isHover: true,
+    },
+    toolbarConfig: {
+      refresh: true,
+      search: true,
+    },
+    treeConfig: {
+      parentField: 'parentId',
+      rowField: 'id',
+      transform: true,
+      reserve: true,
+    },
+  } as VxeTableGridOptions<MenuRespVO>,
+});
+</script>
+
+<template>
+  <Page auto-content-height>
+
+    <Grid table-title="菜单列表">
+      <template #toolbar-tools>
+        <TableAction
+          :actions="[
+            {
+              label: $t('ui.actionTitle.create', ['菜单']),
+              type: 'primary',
+              icon: ACTION_ICON.ADD,
+              auth: ['system:menu:create'],
+              onClick: () => handleForm(),
+            },
+            {
+              label: isExpanded ? '收缩' : '展开',
+              type: 'primary',
+              onClick: handleToggleExpandAll,
+            },
+          ]"
+        />
+      </template>
+      <template #name="{ row }">
+        <span>{{ $t(row.name) }}</span>
+      </template>
+      <template #icon="{ row }">
+        <IconifyIcon v-if="row.icon" :icon="row.icon" class="mx-auto size-5" />
+      </template>
+      <template #actions="{ row }">
+        <TableAction
+          :actions="[
+            {
+              label: '新增下级',
+              type: 'link',
+              icon: ACTION_ICON.ADD,
+              auth: ['system:menu:create'],
+              onClick: () => handleForm(undefined, row.id),
+            },
+            {
+              label: $t('common.edit'),
+              type: 'link',
+              icon: ACTION_ICON.EDIT,
+              auth: ['system:menu:update'],
+              onClick: () => handleForm(row.id),
+            },
+            {
+              label: $t('common.delete'),
+              type: 'link',
+              danger: true,
+              icon: ACTION_ICON.DELETE,
+              auth: ['system:menu:delete'],
+              popConfirm: {
+                title: $t('ui.actionMessage.deleteConfirm', [row.name]),
+                confirm: handleDelete.bind(null, row),
+              },
+            },
+          ]"
+        />
+      </template>
+    </Grid>
+
+    <!-- 表单弹窗 -->
+    <FormModal @success="handleRefresh" />
+  </Page>
+</template>

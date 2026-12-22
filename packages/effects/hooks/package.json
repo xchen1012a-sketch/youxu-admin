@@ -1,0 +1,32 @@
+{
+  "name": "@youxu/hooks",
+  "version": "5.8.0",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "dependencies": {
+    "@youxu-core/composables": "workspace:*",
+    "@youxu/preferences": "workspace:*",
+    "@youxu/stores": "workspace:*",
+    "@youxu/types": "workspace:*",
+    "@youxu/utils": "workspace:*",
+    "@vueuse/core": "catalog:",
+    "vue": "catalog:",
+    "vue-router": "catalog:",
+    "watermark-js-plus": "catalog:"
+  },
+  "devDependencies": {
+    "pinia": "catalog:"
+  }
+}
