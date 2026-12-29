@@ -8,9 +8,9 @@
 
 ## 接口消费
 
-HTTP 定义以 `youxu-server` 仓对应模块的 `src/main/java` 下 Controller、请求和响应类型及实际序列化配置为准。本端与 `youxu-uniapp` 同用 `/admin-api`；管理端在 [应用 API](../apps/web-antd/src/api/) 维护消费类型与调用封装；通用传输行为先查[请求入口](../apps/web-antd/src/api/request.ts)。页面复用这些定义，避免在组件中另写协议或复制拦截器。
+HTTP 定义以 `youxu-server` 仓对应模块的 `src/main/java` 下 Controller、请求和响应类型及实际序列化配置为准。本端消费 `/admin-api`，无需移动端参与；管理端在 [应用 API](../apps/web-antd/src/api/) 维护消费类型与调用封装；通用传输行为先查[请求入口](../apps/web-antd/src/api/request.ts)。页面复用这些定义，避免在组件中另写协议或复制拦截器。
 
-调整共享导出前查包清单、直接导入和间接使用方。接口变化按[契约先行](principles.md#契约先行)处理，注明核对的服务端版本。
+调整共享导出前查包清单、直接导入和间接使用方。接口变化按[契约先行](principles.md#契约先行)处理，注明核对的服务端或契约版本；本仓检查不启动或拉取其他仓库。
 
 ## 会话与请求
 

@@ -9,7 +9,6 @@ export function getPopupContainer(node?: HTMLElement): HTMLElement {
   );
 }
 
-// TODO @xingyu：这个需要 pr 给 vben 官方么？体感上，这个是全局性的哈；
 /**
  * VxeTable专用弹窗层
  * 单表格用法跟上面getPopupContainer一样

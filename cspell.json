@@ -6,16 +6,16 @@
   "dictionaries": ["fonts"],
   "ignoreRegExpList": ["/\\p{Script=Arabic}+/gu"],
   "words": [
-    "Tinymce",
     "acmr",
     "antd",
     "antdv",
+    "apng",
     "archiver",
     "astro",
     "axios",
+    "Batis",
     "brotli",
     "cascader",
-    "chatcmpl",
     "clsx",
     "cropperjs",
     "dedup",
@@ -35,20 +35,16 @@
     "indexeddb",
     "intlify",
     "isequal",
+    "jsencrypt",
     "jspm",
-    "kefu",
     "lockb",
     "lucide",
     "minh",
     "minw",
     "mkdist",
-    "mockjs",
-    "moddle",
     "myapp",
-    "naiveui",
     "napi",
     "nocheck",
-    "nolebase",
     "noopener",
     "noreferrer",
     "nprogress",
@@ -57,8 +53,11 @@
     "oxfmt",
     "oxlint",
     "pinia",
+    "pjpeg",
     "prefixs",
+    "presentationml",
     "publint",
+    "qiniucs",
     "qrcode",
     "recognise",
     "reka",
@@ -66,10 +65,11 @@
     "shadcn",
     "sonner",
     "sortablejs",
+    "spreadsheetml",
     "styl",
     "tabler",
     "taze",
-    "tdesign",
+    "Tinymce",
     "tsdown",
     "tsgolint",
     "turborepo",
@@ -82,13 +82,11 @@
     "vbenjs",
     "vite",
     "vitejs",
-    "vitepress",
     "vitest",
     "vnode",
     "vueuse",
-    "xingyu",
-    "youxu",
-    "yxxx"
+    "wordprocessingml",
+    "youxu"
   ],
   "ignorePaths": [
     "**/*-dist/**",
@@ -100,5 +98,53 @@
     "**/icons/**",
     "**/node_modules/**",
     "pnpm-lock.yaml"
+  ],
+  "overrides": [
+    {
+      "filename": "apps/web-antd/public/tinymce/tinymce.d.ts",
+      "words": [
+        "expando",
+        "mathml",
+        "onformat",
+        "onmatch",
+        "padd",
+        "rels",
+        "Tokenised",
+        "Undos",
+        "Zwsp"
+      ]
+    },
+    {
+      "filename": "apps/web-antd/src/components/tinymce/helper.ts",
+      "words": ["Undos"]
+    },
+    {
+      "filename": "apps/web-antd/src/api/infra/redis/index.ts",
+      "words": [
+        "bgrewrite",
+        "bgsave",
+        "kbps",
+        "NOAUTH",
+        "perc",
+        "sanitizations",
+        "usec"
+      ]
+    },
+    {
+      "filename": "packages/@core/ui-kit/form-ui/src/use-form-context.ts",
+      "words": ["jitless"]
+    },
+    {
+      "filename": "packages/effects/common-ui/src/components/captcha/verification/utils/aes.ts",
+      "words": ["srcs"]
+    },
+    {
+      "filename": "packages/effects/plugins/src/echarts/use-echarts.ts",
+      "words": ["reinit"]
+    },
+    {
+      "filename": "packages/utils/src/cron.ts",
+      "words": ["FRIL"]
+    }
   ]
 }

@@ -62,50 +62,6 @@
     "cancel": "取消裁剪",
     "errorTip": "裁剪錯誤"
   },
-  "tiptap": {
-    "placeholder": "請輸入內容...",
-    "prompts": {
-      "image": "請輸入圖片地址",
-      "link": "請輸入連結地址"
-    },
-    "toolbar": {
-      "bold": "加粗",
-      "italic": "斜體",
-      "underline": "下劃線",
-      "strike": "刪除線",
-      "code": "行內程式碼",
-      "codeBlock": "程式碼塊",
-      "heading": "標題",
-      "paragraph": "正文",
-      "heading1": "標題1",
-      "heading2": "標題2",
-      "heading3": "標題3",
-      "heading4": "標題4",
-      "bulletList": "無序列表",
-      "orderedList": "有序列表",
-      "blockquote": "引用",
-      "link": "連結",
-      "unlink": "移除連結",
-      "image": "圖片",
-      "imageUrl": "圖片URL",
-      "imageUpload": "從本地上傳",
-      "textColor": "文字顏色",
-      "highlightColor": "高亮顏色",
-      "alignLeft": "左對齊",
-      "alignCenter": "居中",
-      "alignRight": "右對齊",
-      "preview": "預覽",
-      "undo": "撤銷",
-      "redo": "重做",
-      "clear": "清除"
-    },
-    "upload": {
-      "fileTooLarge": "檔案大小超出限制",
-      "fileTypeNotAllowed": "不支援的檔案型別",
-      "onlySingleImage": "僅支援單張圖片上傳，已選取第一張",
-      "uploadFailed": "上傳失敗"
-    }
-  },
   "fallback": {
     "pageNotFound": "哎呀！未找到頁面",
     "pageNotFoundDesc": "抱歉，我們無法找到您要找的頁面。",
