@@ -59,6 +59,13 @@ afterEach(async () => {
 });
 
 describe('loadAndConvertEnv', () => {
+  it('ignores the retired mock server flag in existing local overrides', async () => {
+    await useEnvFile('VITE_NITRO_MOCK=true\nVITE_PORT=5666\n');
+    const config = await loadAndConvertEnv('VITE_', ['.env']);
+    expect(config.port).toBe(5666);
+    expect(config).not.toHaveProperty('nitroMock');
+  });
+
   it('uses the Youxu title by default and respects a custom app title', async () => {
     await useEnvFile('VITE_PORT=5666\n');
     const defaults = await loadAndConvertEnv('VITE_', ['.env']);

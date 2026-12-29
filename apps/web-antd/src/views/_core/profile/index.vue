@@ -60,7 +60,6 @@ onMounted(loadProfile);
           <Tabs.TabPane key="userSocial" tab="社交绑定" force-render>
             <UserSocial v-model:active-name="activeName" />
           </Tabs.TabPane>
-          <!-- TODO @示例用户：在线设备 -->
         </Tabs>
       </Card>
     </div>

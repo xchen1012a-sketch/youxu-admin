@@ -61,50 +61,6 @@
     "cancel": "إلغاء القص",
     "errorTip": "حدث خطأ أثناء القص"
   },
-  "tiptap": {
-    "placeholder": "الرجاء إدخال المحتوى...",
-    "prompts": {
-      "image": "أدخل رابط الصورة",
-      "link": "أدخل عنوان الرابط"
-    },
-    "toolbar": {
-      "bold": "عريض",
-      "italic": "مائل",
-      "underline": "تسطير",
-      "strike": "شطب النص",
-      "code": "كود",
-      "codeBlock": "كتلة كود",
-      "heading": "عنوان",
-      "paragraph": "فقرة",
-      "heading1": "H1",
-      "heading2": "H2",
-      "heading3": "H3",
-      "heading4": "H4",
-      "bulletList": "نقاط",
-      "orderedList": "ترقيم",
-      "blockquote": "اقتباس",
-      "link": "رابط",
-      "unlink": "إزالة الرابط",
-      "image": "صورة",
-      "imageUrl": "رابط الصورة",
-      "imageUpload": "رفع صورة",
-      "textColor": "لون النص",
-      "highlightColor": "لون التظليل",
-      "alignLeft": "يسار",
-      "alignCenter": "وسط",
-      "alignRight": "يمين",
-      "preview": "معاينة",
-      "undo": "تراجع",
-      "redo": "إعادة",
-      "clear": "مسح"
-    },
-    "upload": {
-      "fileTooLarge": "حجم الملف يتجاوز الحد المسموح",
-      "fileTypeNotAllowed": "نوع الملف غير مسموح به",
-      "onlySingleImage": "يُسمح برفع صورة واحدة فقط، وتم اختيار الأولى",
-      "uploadFailed": "فشل الرفع"
-    }
-  },
   "fallback": {
     "pageNotFound": "عذراً! الصفحة غير موجودة",
     "pageNotFoundDesc": "عذراً، لم نتمكن من العثور على الصفحة التي تبحث عنها.",

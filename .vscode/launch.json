@@ -4,39 +4,14 @@
   "configurations": [
     {
       "type": "chrome",
-      "name": "youxu admin antdv-next dev",
-      "request": "launch",
-      "url": "http://localhost:5999",
-      "env": { "NODE_ENV": "development" },
-      "sourceMaps": true,
-      "webRoot": "${workspaceFolder}/apps/web-antdv-next"
-    },
-    {
-      "type": "chrome",
       "name": "youxu admin antd dev",
       "request": "launch",
-      "url": "http://localhost:5666",
-      "env": { "NODE_ENV": "development" },
+      "url": "http://127.0.0.1:5666",
+      "env": {
+        "NODE_ENV": "development"
+      },
       "sourceMaps": true,
       "webRoot": "${workspaceFolder}/apps/web-antd"
-    },
-    {
-      "type": "chrome",
-      "name": "youxu admin ele dev",
-      "request": "launch",
-      "url": "http://localhost:5777",
-      "env": { "NODE_ENV": "development" },
-      "sourceMaps": true,
-      "webRoot": "${workspaceFolder}/apps/web-ele"
-    },
-    {
-      "type": "chrome",
-      "name": "youxu admin naive dev",
-      "request": "launch",
-      "url": "http://localhost:5888",
-      "env": { "NODE_ENV": "development" },
-      "sourceMaps": true,
-      "webRoot": "${workspaceFolder}/apps/web-naive"
     }
   ]
 }

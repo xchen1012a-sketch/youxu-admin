@@ -15,12 +15,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [
-        "dist/**",
-        "dist.zip",
-        ".vitepress/dist.zip",
-        ".vitepress/dist/**"
-      ]
+      "outputs": ["dist/**", "dist.zip"]
     },
     "preview": {
       "dependsOn": ["^build"],
@@ -38,10 +33,7 @@
       "persistent": true
     },
     "typecheck": {
-      // 不加 ^typecheck：turbo 已把 workspace 依赖的源码哈希计入下游任务
-      // 的缓存键（依赖源码变更必然击穿缓存，实测验证），^typecheck 只会把
-      // 46 个任务串成数个依赖波次、拖长 wall-clock，不增加任何正确性；
-      // 类型解析读依赖 dist 的包由 ^stub 保证顺序（见下）。
+      // 类型检查依赖内部工具包的 dist 声明，先执行对应的 stub。
       "dependsOn": ["^stub"],
       "outputs": []
     },

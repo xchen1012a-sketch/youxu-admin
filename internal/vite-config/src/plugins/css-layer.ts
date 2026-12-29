@@ -43,8 +43,7 @@ function wrapInLayer(layerName: string, code: string): string {
 
 /**
  * 与应用无关的第三方样式包层规则：统一在 loadApplicationPlugins 注册
- * （internal/vite-config/src/plugins/index.ts），docs 的 vitepress 配置
- * （docs/.vitepress/config/shared.mts）复用同一份。
+ * （internal/vite-config/src/plugins/index.ts）。
  * - vxe：vxe-table / vxe-pc-ui。组件样式经 VxeResolver 懒加载为包内 es
  *   目录下的 style.css（由 pre 实例包层），主题变量经 styles/cssvar.scss
  *   引入（由 scss 实例包层）。
@@ -60,7 +59,7 @@ const THIRD_PARTY_CSS_LAYER_RULES: CssLayerRule[] = [
 /**
  * 与 internal/tailwind-config/src/theme.css 中的层顺序保持一致：
  * properties(Tailwind 的 --tw-* 回退变量层) < preflight(base) <
- * UI 库与第三方库样式(antd / el / td / vxe / lib) < vben 自有组件样式
+ * 表格与第三方库样式(vxe / lib) < 自有组件样式
  * (components) < Tailwind 工具类。
  * 普通声明中，vxe / lib 位于 components 之前，自有组件和工具类可以覆盖
  * 第三方样式；!important 声明的层优先级相反。
@@ -73,17 +72,11 @@ const THIRD_PARTY_CSS_LAYER_RULES: CssLayerRule[] = [
  * 注意 properties 必须排在首位：它是 Tailwind 为不支持 @property 的旧
  * 浏览器准备的 --tw-* 回退变量层，必须始终是最低优先级，否则其回退声明
  * 会覆盖工具类写入的变量。
- * __vitepress_base：vitepress 2.x 的 theme-default base.css 自带
- * @layer __vitepress_base（内含一份 preflight 拷贝）。必须在声明中固定
- * 它的位置（紧邻 base、靠前）：HTML 预注册十个层名后，它若不列入声明，
- * 会按首现顺序落到 utilities 之后，其中的 * 重置（padding/margin/border
- * 归零）将反压 antd 层与工具类（docs 的输入框会掉边框、表单控件塌高）。
- * 应用侧不存在该层，声明空层无副作用。
  */
 export const LAYER_ORDER_STATEMENT =
-  '@layer properties, theme, __vitepress_base, base, antd, el, td, vxe, lib, components, utilities;';
+  '@layer properties, theme, base, vxe, lib, components, utilities;';
 
-/** Vite 与 VitePress 共用，在任何模块样式或外链样式之前确定层序。 */
+/** 在任何模块样式或外链样式之前确定层序。 */
 export function injectCssLayerOrder(html: string): string {
   // 按 HTML 语法识别真实元素，避免注释、脚本或属性值中的标记造成误判。
   const $ = load(html, { sourceCodeLocationInfo: true });
