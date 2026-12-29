@@ -69,7 +69,7 @@ const customConfig: Linter.Config[] = [
             {
               group: ['@youxu/*'],
               message:
-                'The @core package cannot import the @vben package, please use the @core package itself',
+                'The @core package cannot import the @youxu package, please use the @core package itself',
             },
           ],
         },
@@ -88,7 +88,7 @@ const customConfig: Linter.Config[] = [
             {
               group: ['@youxu/*', '@youxu-core/*'],
               message:
-                'The @youxu-core/shared package cannot import the @vben package, please use the @core/shared package itself',
+                'The @youxu-core/shared package cannot import the @youxu package, please use the @core/shared package itself',
             },
           ],
         },
@@ -117,7 +117,7 @@ const customConfig: Linter.Config[] = [
             {
               group: ['@youxu/*'],
               message:
-                'The @vben package cannot be imported, please use the @core package itself',
+                'The @youxu package cannot be imported, please use the @core package itself',
             },
           ],
         },

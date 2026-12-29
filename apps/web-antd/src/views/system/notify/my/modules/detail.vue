@@ -23,7 +23,7 @@ const [Modal, modalApi] = useVbenModal<NotifyMessageRespVO>({
       detailData.value = undefined;
       return;
     }
-    // 列表行即详情数据，不再请求
+    // 已读列表或标记已读后获取的最新详情
     const data = modalApi.getData();
     if (!data?.id) {
       return;

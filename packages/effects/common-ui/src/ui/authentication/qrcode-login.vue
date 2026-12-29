@@ -1,12 +1,9 @@
 <script setup lang="ts">
-import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { $t } from '@youxu/locales';
 
 import { VbenButton } from '@youxu-core/shadcn-ui';
-
-import { useQRCode } from '@vueuse/integrations/useQRCode';
 
 import Title from './auth-title.vue';
 
@@ -57,14 +54,6 @@ const props = withDefaults(defineProps<Props>(), {
 
 const router = useRouter();
 
-// const text = ref('https://vben.vvbin.cn');
-const text = ref('https://t.zsxq.com/FUtQd');
-
-const qrcode = useQRCode(text, {
-  errorCorrectionLevel: 'H',
-  margin: 4,
-});
-
 function goToLogin() {
   router.push(props.loginPath);
 }
@@ -86,10 +75,8 @@ function goToLogin() {
     </Title>
 
     <div class="mt-6 flex-col-center">
-      <slot name="qrcode">
-        <img :src="qrcode" alt="qrcode" class="w-1/2" />
-      </slot>
-      <p class="mt-4 text-sm text-muted-foreground">
+      <slot name="qrcode"></slot>
+      <p v-if="$slots.qrcode" class="mt-4 text-sm text-muted-foreground">
         <slot name="description">
           {{ description || $t('authentication.qrcodePrompt') }}
         </slot>

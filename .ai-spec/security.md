@@ -4,3 +4,10 @@
 - 外部文本默认按文本渲染。若要渲染富文本，核对清理步骤和允许的内容；动态跳转及外部请求检查目标和协议。界面隐藏不能替代服务端访问校验。
 - 持久化前确认数据能否留在客户端、保存多久以及何时清除。切换使用上下文时验证缓存不会串用，错误提示不回显敏感原文。
 - [本地启动脚本](../scripts/dev.sh)用于本机开发；检查代理目标和监听范围，不暴露本地调试入口。提交前核对[忽略配置](../.gitignore)，排除本地覆盖文件、缓存、日志、依赖和构建产物。
+
+## 管理端边界
+
+- 开发 API 默认由 [Vite 代理](../apps/web-antd/vite.config.ts) 转发；生产基址由[构建注入](../internal/vite-config/src/plugins/extra-app-config.ts)与[运行时读取](../packages/effects/hooks/src/use-app-config.ts)配对。切换环境核对最终请求地址，不把监控页地址当代理目标。
+- [登录页](../apps/web-antd/src/views/_core/authentication/login.vue)入口开关仅控制展示。测试预填限本机开发覆盖文件 `apps/web-antd/.env.development.local`；不写入公共默认值、生产配置、日志或提交。前端环境变量是公开数据。
+- 权限初始化不附带访问租户；扫码生成与轮询还须排除旧账号令牌。登录租户与访问租户不互换，外部上传地址不走自动附加管理凭据的请求实例。
+- 公告与普通站内信使用[消息内容适配](../apps/web-antd/src/components/notify-content/index.ts)区分。摘要输出文本；仅公告详情按允许的标签和地址重建节点，普通消息按原文显示，不直接插入原始 HTML。

@@ -27,12 +27,12 @@ export async function perfectionist(): Promise<Linter.Config[]> {
             customGroups: [
               {
                 selector: 'type',
-                groupName: 'vben-core-type',
+                groupName: 'youxu-core-type',
                 elementNamePattern: '^@youxu-core/.+',
               },
               {
                 selector: 'type',
-                groupName: 'vben-type',
+                groupName: 'youxu-type',
                 elementNamePattern: '^@youxu/.+',
               },
               {
@@ -41,11 +41,11 @@ export async function perfectionist(): Promise<Linter.Config[]> {
                 elementNamePattern: ['^vue$', '^vue-.+', '^@vue/.+'],
               },
               {
-                groupName: 'vben',
+                groupName: 'youxu',
                 elementNamePattern: '^@youxu/.+',
               },
               {
-                groupName: 'vben-core',
+                groupName: 'youxu-core',
                 elementNamePattern: '^@youxu-core/.+',
               },
               {
@@ -57,14 +57,14 @@ export async function perfectionist(): Promise<Linter.Config[]> {
             groups: [
               ['type-external', 'type-builtin', 'type-import'],
               'vue-type',
-              'vben-type',
-              'vben-core-type',
+              'youxu-type',
+              'youxu-core-type',
               ['type-parent', 'type-sibling', 'type-index'],
               ['type-internal'],
               'value-builtin',
               'vue',
-              'vben',
-              'vben-core',
+              'youxu',
+              'youxu-core',
               'value-external',
               'value-internal',
               ['value-parent', 'value-sibling', 'value-index'],

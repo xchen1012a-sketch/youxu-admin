@@ -50,13 +50,17 @@ export const authenticateResponseInterceptor = ({
   doRefreshToken,
   enableRefreshToken,
   formatToken,
+  getSessionVersion,
 }: {
   client: RequestClient;
   doReAuthenticate: () => Promise<void>;
   doRefreshToken: () => Promise<string>;
   enableRefreshToken: boolean;
   formatToken: (token: string) => null | string;
+  /** 启用时，请求方在配置中记录 sessionVersion，切换后旧队列只可取消。 */
+  getSessionVersion?: () => number;
 }): ResponseInterceptorConfig => {
+  let refreshingVersion: number | undefined;
   return {
     rejected: async (error) => {
       const { config, response, data: responseData } = error;
@@ -71,7 +75,8 @@ export const authenticateResponseInterceptor = ({
         throw error;
       }
       // 如果正在刷新 token，则将请求加入队列，等待刷新完成
-      if (client.isRefreshing) {
+      const version = config.sessionVersion;
+      if (client.isRefreshing && refreshingVersion === version) {
         return new Promise((resolve, reject) => {
           client.refreshTokenQueue.push((newToken, refreshError) => {
             if (!newToken) {
@@ -89,7 +94,10 @@ export const authenticateResponseInterceptor = ({
         });
       }
 
-      // 标记开始刷新 token
+      // 各轮刷新只处理自己的队列，旧会话尚未返回时，新会话可独立续期。
+      refreshingVersion = version;
+      const queue: typeof client.refreshTokenQueue = [];
+      client.refreshTokenQueue = queue;
       client.isRefreshing = true;
       // 标记当前请求为重试请求，避免无限循环
       config.__isRetryRequest = true;
@@ -97,24 +105,23 @@ export const authenticateResponseInterceptor = ({
       try {
         const newToken = await doRefreshToken();
 
-        // 处理队列中的请求
-        client.refreshTokenQueue.forEach((callback) => callback(newToken));
-        // 清空队列
-        client.refreshTokenQueue = [];
-
-        return client.request(error.config.url, { ...error.config });
+        queue.forEach((callback) => callback(newToken));
+        return client.request(config.url, { ...config });
       } catch (refreshError) {
-        // 如果刷新 token 失败，处理错误（如强制登出或跳转登录页面）
-        client.refreshTokenQueue.forEach((callback) =>
-          callback(null, refreshError),
-        );
-        client.refreshTokenQueue = [];
-        console.error('Refresh token failed, please login again.');
-        await doReAuthenticate();
-
-        throw refreshError;
+        const stale = getSessionVersion && getSessionVersion() !== version;
+        const reason = stale
+          ? new axios.CanceledError('Session changed')
+          : refreshError;
+        queue.forEach((callback) => callback(null, reason));
+        if (!stale) {
+          await doReAuthenticate();
+        }
+        throw reason;
       } finally {
-        client.isRefreshing = false;
+        if (client.refreshTokenQueue === queue) {
+          client.isRefreshing = false;
+          client.refreshTokenQueue = [];
+        }
       }
     },
   };

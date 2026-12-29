@@ -10,6 +10,10 @@ import { getBoolDictOptions } from '@youxu/hooks';
 import { formatDateTime } from '@youxu/utils';
 
 import { DictTag } from '#/components/dict-tag';
+import {
+  messagePreview,
+  renderMessageContent,
+} from '#/components/notify-content';
 import { getRangePickerDefaultProps } from '#/utils';
 
 /** 列表的搜索表单 */
@@ -67,6 +71,7 @@ export function useGridColumns(): VxeTableGridOptions<NotifyMessageRespVO>['colu
     },
     {
       field: 'templateContent',
+      formatter: ({ row }) => messagePreview(row),
       title: '消息内容',
       minWidth: 300,
     },
@@ -131,6 +136,7 @@ export function useDetailSchema(): DescriptionItemSchema[] {
     },
     {
       field: 'templateContent',
+      render: renderMessageContent,
       label: '消息内容',
     },
   ];

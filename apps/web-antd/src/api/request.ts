@@ -8,6 +8,7 @@ import { i18n } from '@youxu/locales';
 import { preferences } from '@youxu/preferences';
 import {
   authenticateResponseInterceptor,
+  CanceledError,
   defaultResponseInterceptor,
   errorMessageResponseInterceptor,
   RequestClient,
@@ -66,11 +67,12 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
    */
   async function doRefreshToken() {
     const accessStore = useAccessStore();
-    const refreshToken = accessStore.refreshToken as string;
+    const { refreshToken, sessionVersion } = accessStore;
     if (!refreshToken) {
       throw new Error('Refresh token is null!');
     }
     const resp = await refreshTokenApi(refreshToken);
+    checkSession(sessionVersion);
     const newToken = resp?.data?.data?.accessToken;
     // add by 示例用户：这里一定要抛出 resp.data，从而触发 authenticateResponseInterceptor 中，刷新令牌失败！！！
     if (!newToken) {
@@ -84,10 +86,19 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
     return token ? `Bearer ${token}` : null;
   }
 
-  // 请求头处理
-  client.addRequestInterceptor({
-    fulfilled: async (config) => {
+  function checkSession(version?: number) {
+    if (version !== undefined && version !== useAccessStore().sessionVersion) {
+      throw new CanceledError('登录或租户上下文已变更');
+    }
+  }
+
+  // 同步捕获调用时的身份，避免异步拦截器执行前已切换账号。
+  client.instance.interceptors.request.use(
+    (config) => {
       const accessStore = useAccessStore();
+      const request = config as typeof config & { sessionVersion?: number };
+      checkSession(request.sessionVersion);
+      request.sessionVersion = accessStore.sessionVersion;
       // 是否需要设置访问租户；该配置仅供前端请求拦截器使用，Axios 不会发送值为 false 的请求头
       // 保留 false，刷新令牌后重新发起的请求，仍不设置访问租户
       const isVisitTenant = config.headers.get('isVisitTenant') !== false;
@@ -125,7 +136,11 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
       }
       return config;
     },
-  });
+    (error) => {
+      throw error;
+    },
+    { synchronous: true },
+  );
 
   // API 解密响应拦截器
   client.addResponseInterceptor({
@@ -150,7 +165,6 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
     },
   });
 
-  // add by 示例用户：对应 https://t.zsxq.com/SHqWw 反馈
   // 处理 Blob 响应中的业务错误（如 401）：后端把「账号未登录」包成 HTTP 200 + body {code: 401, msg: ...}，
   // download 强制 responseType: 'blob' 后被 axios 包成 application/json 的 Blob，defaultResponseInterceptor 走
   // responseReturn === 'body' 分支直接返回，绕过了 authenticateResponseInterceptor 的 401 token 刷新；
@@ -197,6 +211,13 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
     },
   });
 
+  client.addResponseInterceptor({
+    fulfilled: (response) => {
+      checkSession(response.config.sessionVersion);
+      return response;
+    },
+  });
+
   // 处理返回的响应数据格式
   client.addResponseInterceptor(
     defaultResponseInterceptor({
@@ -213,9 +234,11 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
     doRefreshToken,
     enableRefreshToken: preferences.app.enableRefreshToken,
     formatToken,
+    getSessionVersion: () => useAccessStore().sessionVersion,
   });
   client.addResponseInterceptor({
     rejected: (error) => {
+      checkSession(error.config?.sessionVersion);
       // 匿名扫码请求失败时重新扫码，不刷新或重试旧账号的登录态。
       if (error.config?.headers?.get('isToken') === false) {
         throw error;

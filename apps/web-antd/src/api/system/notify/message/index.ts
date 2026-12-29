@@ -49,6 +49,14 @@ export function getMyNotifyMessagePage(params: NotifyMessageMyPageReqVO) {
   );
 }
 
+/** 本人消息详情。已撤回的消息返回空。 */
+export function getMyNotifyMessage(id: number) {
+  return requestClient.get<NotifyMessageRespVO | null>(
+    '/system/notify-message/my-get',
+    { params: { id } },
+  );
+}
+
 /** 标记站内信为已读 */
 export function updateNotifyMessageRead(ids: number[]) {
   return requestClient.put<boolean>(

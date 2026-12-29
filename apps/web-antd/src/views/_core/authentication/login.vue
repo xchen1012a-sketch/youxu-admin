@@ -29,6 +29,13 @@ const authStore = useAuthStore();
 const accessStore = useAccessStore();
 const tenantEnable = isTenantEnable();
 const captchaEnable = isCaptchaEnable();
+const loginEntries = {
+  showCodeLogin: import.meta.env.VITE_APP_SMS_LOGIN_ENABLE !== 'false',
+  showForgetPassword: import.meta.env.VITE_APP_SMS_RESET_ENABLE !== 'false',
+  showQrcodeLogin: import.meta.env.VITE_APP_QRCODE_LOGIN_ENABLE !== 'false',
+  showRegister: import.meta.env.VITE_APP_REGISTER_ENABLE !== 'false',
+  showThirdPartyLogin: import.meta.env.VITE_APP_SOCIAL_LOGIN_ENABLE !== 'false',
+};
 
 const loginRef = ref<InstanceType<typeof AuthenticationLogin>>();
 const verifyRef = ref<InstanceType<typeof Verification>>();
@@ -179,6 +186,7 @@ onMounted(fetchTenantList);
   <div>
     <AuthenticationLogin
       ref="loginRef"
+      v-bind="loginEntries"
       :form-schema="formSchema"
       :loading="authStore.loginLoading"
       :qr-code-login-path="

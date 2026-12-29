@@ -156,11 +156,11 @@ defineExpose({
 
     <div
       v-if="showCodeLogin || showQrcodeLogin"
-      class="mt-4 mb-2 flex items-center justify-between"
+      class="mt-4 mb-2 flex items-center gap-4"
     >
       <VbenButton
         v-if="showCodeLogin"
-        class="w-1/2"
+        class="flex-1"
         variant="outline"
         @click="handleGo(codeLoginPath)"
       >
@@ -168,7 +168,7 @@ defineExpose({
       </VbenButton>
       <VbenButton
         v-if="showQrcodeLogin"
-        class="ms-4 w-1/2"
+        class="flex-1"
         variant="outline"
         @click="handleGo(qrCodeLoginPath)"
       >
@@ -195,6 +195,5 @@ defineExpose({
         </span>
       </div>
     </slot>
-
   </div>
 </template>

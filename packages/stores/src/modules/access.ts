@@ -6,6 +6,9 @@ import { acceptHMRUpdate, defineStore } from 'pinia';
 
 type AccessToken = null | string;
 
+// 仅在内存中标识请求所属的登录/租户上下文。$reset 也必须分配新编号。
+let sessionSequence = 0;
+
 interface AccessState {
   /**
    * 权限码
@@ -43,6 +46,7 @@ interface AccessState {
    * 登录 accessToken
    */
   refreshToken: AccessToken;
+  sessionVersion: number;
   /**
    * 登录租户编号
    */
@@ -92,6 +96,10 @@ export const useAccessStore = defineStore('core-access', {
       this.accessRoutes = routes;
     },
     setAccessToken(token: AccessToken) {
+      // 同一会话内的正常续期只替换访问令牌，不中断正在等待的请求。
+      if (this.accessToken !== token && (!token || !this.accessToken)) {
+        this.sessionVersion = ++sessionSequence;
+      }
       this.accessToken = token;
     },
     setIsAccessChecked(isAccessChecked: boolean) {
@@ -101,12 +109,21 @@ export const useAccessStore = defineStore('core-access', {
       this.loginExpired = loginExpired;
     },
     setRefreshToken(token: AccessToken) {
+      if (this.refreshToken !== token) {
+        this.sessionVersion = ++sessionSequence;
+      }
       this.refreshToken = token;
     },
     setTenantId(tenantId: null | number) {
+      if (this.tenantId !== tenantId) {
+        this.sessionVersion = ++sessionSequence;
+      }
       this.tenantId = tenantId;
     },
     setVisitTenantId(visitTenantId: number) {
+      if (this.visitTenantId !== visitTenantId) {
+        this.sessionVersion = ++sessionSequence;
+      }
       this.visitTenantId = visitTenantId;
     },
     unlockScreen() {
@@ -136,6 +153,7 @@ export const useAccessStore = defineStore('core-access', {
     lockScreenPassword: undefined,
     loginExpired: false,
     refreshToken: null,
+    sessionVersion: ++sessionSequence,
     tenantId: null,
     visitTenantId: null,
   }),

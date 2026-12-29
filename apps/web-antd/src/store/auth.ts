@@ -1,4 +1,4 @@
-import type { AuthPermissionInfo, Recordable, UserInfo } from '@youxu/types';
+import type { Recordable, UserInfo } from '@youxu/types';
 
 import type {
   AuthLoginRespVO,
@@ -13,7 +13,12 @@ import { useRouter } from 'vue-router';
 import { LOGIN_PATH } from '@youxu/constants';
 import { isTenantEnable, refreshDicts } from '@youxu/hooks';
 import { preferences } from '@youxu/preferences';
-import { resetAllStores, useAccessStore, useUserStore } from '@youxu/stores';
+import {
+  resetAllStores,
+  useAccessStore,
+  useDictStore,
+  useUserStore,
+} from '@youxu/stores';
 import { isPositiveId, parseId } from '@youxu/utils';
 
 import { notification } from 'ant-design-vue';
@@ -87,18 +92,10 @@ export const useAuthStore = defineStore('auth', () => {
       if (accessToken) {
         accessStore.setAccessToken(accessToken);
         accessStore.setRefreshToken(refreshToken);
-        // 新登录身份：废弃旧字典缓存与进行中的请求，重新加载（失败不影响登录）
+        const result = await fetchUserInfo();
+        userInfo = result.user;
+        // 权限确认后再刷新字典，避免失败的登录留下半初始化的缓存。
         void refreshDicts();
-
-        // 获取用户信息并存储到 userStore、accessStore 中
-        // TODO @示例用户：清理掉 accessCodes 相关的逻辑
-        // const [fetchUserInfoResult, accessCodes] = await Promise.all([
-        //   fetchUserInfo(),
-        //   // getAccessCodesApi(),
-        // ]);
-        const fetchUserInfoResult = await fetchUserInfo();
-
-        userInfo = fetchUserInfoResult.user;
 
         if (accessStore.loginExpired) {
           accessStore.setLoginExpired(false);
@@ -129,13 +126,20 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function logout(redirect: boolean = true) {
+    const { accessToken } = accessStore;
+    // 立即废弃原会话和等待续期的请求，不让迟到的登出响应清空新账号。
+    accessStore.setAccessToken(null);
+    accessStore.setRefreshToken(null);
+    const { sessionVersion } = accessStore;
     try {
-      const accessToken = accessStore.accessToken as string;
       if (accessToken) {
         await logoutApi(accessToken);
       }
     } catch {
       // 不做任何处理
+    }
+    if (accessStore.sessionVersion !== sessionVersion) {
+      return;
     }
     resetAllStores();
     accessStore.setLoginExpired(false);
@@ -159,9 +163,31 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function fetchUserInfo() {
-    // 加载
-    const authPermissionInfo: AuthPermissionInfo | null =
-      await getAuthPermissionInfoApi();
+    const { sessionVersion, tenantId } = accessStore;
+    let authPermissionInfo;
+    try {
+      authPermissionInfo = await getAuthPermissionInfoApi();
+      if (accessStore.sessionVersion !== sessionVersion) {
+        throw new Error('登录上下文已变更');
+      }
+      if (!authPermissionInfo?.user) {
+        throw new Error('未获取到当前用户权限信息');
+      }
+    } catch (error) {
+      if (accessStore.sessionVersion === sessionVersion) {
+        // 只撤销本轮临时凭据；弹窗重登保留原页面，普通登录保留租户供重试。
+        if (accessStore.loginExpired) {
+          accessStore.setAccessToken(null);
+          accessStore.setRefreshToken(null);
+        } else {
+          accessStore.$reset();
+          accessStore.setTenantId(tenantId);
+          userStore.$reset();
+          useDictStore().$reset();
+        }
+      }
+      throw error;
+    }
     // userStore
     userStore.setUserInfo(authPermissionInfo.user);
     userStore.setUserRoles(authPermissionInfo.roles);

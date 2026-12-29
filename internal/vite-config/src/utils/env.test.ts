@@ -4,6 +4,7 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { getDefaultPwaOptions } from '../options';
 import { loadAndConvertEnv } from './env';
 
 let projectDir: string;
@@ -45,7 +46,7 @@ async function useEnvFile(content: string) {
 }
 
 beforeEach(async () => {
-  projectDir = await mkdtemp(join(tmpdir(), 'vben-env-'));
+  projectDir = await mkdtemp(join(tmpdir(), 'youxu-env-'));
   previousCwd = process.cwd();
   takeOverShellEnv();
   process.chdir(projectDir);
@@ -58,6 +59,19 @@ afterEach(async () => {
 });
 
 describe('loadAndConvertEnv', () => {
+  it('uses the Youxu title by default and respects a custom app title', async () => {
+    await useEnvFile('VITE_PORT=5666\n');
+    const defaults = await loadAndConvertEnv('VITE_', ['.env']);
+    expect(defaults.appTitle).toBe('有序管理系统');
+
+    await useEnvFile('VITE_APP_TITLE=示例控制台\n');
+    const { appTitle } = await loadAndConvertEnv('VITE_', ['.env']);
+    expect(appTitle).toBe('示例控制台');
+    expect(getDefaultPwaOptions(appTitle).manifest).toMatchObject({
+      description: '示例控制台',
+    });
+  });
+
   it('binds the dev server to the loopback interface by default', async () => {
     await useEnvFile('VITE_PORT=5666\n');
 

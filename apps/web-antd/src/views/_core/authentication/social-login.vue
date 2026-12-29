@@ -35,6 +35,7 @@ const route = useRoute();
 const router = useRouter();
 const tenantEnable = isTenantEnable();
 const captchaEnable = isCaptchaEnable();
+const showForgetPassword = import.meta.env.VITE_APP_SMS_RESET_ENABLE !== 'false';
 
 const loginRef = ref<InstanceType<typeof AuthenticationLogin>>();
 const verifyRef = ref<InstanceType<typeof Verification>>();
@@ -217,6 +218,7 @@ onMounted(async () => {
       :form-schema="formSchema"
       :loading="authStore.loginLoading"
       :show-code-login="false"
+      :show-forget-password="showForgetPassword"
       :show-qrcode-login="false"
       :show-third-party-login="false"
       :show-register="false"

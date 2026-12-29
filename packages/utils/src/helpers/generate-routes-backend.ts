@@ -103,7 +103,7 @@ function normalizeViewPath(path: string): string {
     ? normalizedPath
     : `/${normalizedPath}`;
 
-  // 这里耦合了vben-admin的目录结构
+  // 按管理端视图目录结构解析
   return viewPath.replace(/^\/views/, '');
 }
 export { generateRoutesByBackend };

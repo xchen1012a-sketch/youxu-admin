@@ -3,7 +3,7 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 import type { NotifyMessageRespVO } from '#/api/system/notify/message';
 
-import { ref } from 'vue';
+import { onDeactivated, onUnmounted, ref } from 'vue';
 
 import { Page, useVbenModal } from '@youxu/common-ui';
 import { isEmpty } from '@youxu/utils';
@@ -12,6 +12,7 @@ import { message } from 'ant-design-vue';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
+  getMyNotifyMessage,
   getMyNotifyMessagePage,
   updateAllNotifyMessageRead,
   updateNotifyMessageRead,
@@ -25,6 +26,12 @@ const [DetailModal, detailModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 const checkedIds = ref<number[]>([]);
+let detailVersion = 0;
+function invalidateDetail() {
+  detailVersion++;
+}
+onDeactivated(invalidateDetail);
+onUnmounted(invalidateDetail);
 
 /** 刷新列表 */
 function handleRefresh() {
@@ -33,11 +40,13 @@ function handleRefresh() {
 
 /** 查看站内信详情 */
 function handleDetail(row: NotifyMessageRespVO) {
+  invalidateDetail();
   detailModalApi.setData(row).open();
 }
 
 /** 标记一条站内信已读 */
 async function handleRead(row: NotifyMessageRespVO) {
+  const version = ++detailVersion;
   const hideLoading = message.loading({
     content: '正在标记已读...',
     duration: 0,
@@ -46,8 +55,15 @@ async function handleRead(row: NotifyMessageRespVO) {
     await updateNotifyMessageRead([row.id]);
     message.success('标记已读成功');
     handleRefresh();
-    // 打开详情
-    handleDetail(row);
+    // 读取服务端记录的阅读时间，避免用标记前的列表快照打开详情。
+    if (version !== detailVersion) return;
+    const current = await getMyNotifyMessage(row.id);
+    if (version !== detailVersion) return;
+    if (!current) {
+      message.warning('消息已撤回或不存在');
+      return;
+    }
+    handleDetail(current);
   } finally {
     hideLoading();
   }
@@ -144,7 +160,6 @@ const [Grid, gridApi] = useVbenVxeGrid({
 
 <template>
   <Page auto-content-height>
-
     <!-- 详情弹窗 -->
     <DetailModal />
     <Grid table-title="我的站内信">

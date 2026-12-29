@@ -1,8 +1,10 @@
 import type { PluginOption } from 'vite';
 
+import { readFileSync } from 'node:fs';
 import { EOL } from 'node:os';
+import { join } from 'node:path';
 
-import { dateUtil, readPackageJSON } from '@youxu/node-utils';
+import { dateUtil, findMonorepoRoot, readPackageJSON } from '@youxu/node-utils';
 
 /**
  * 用于注入版权信息
@@ -13,7 +15,7 @@ async function viteLicensePlugin(
 ): Promise<PluginOption | undefined> {
   const {
     description = '',
-    homepage = '',
+    name = 'youxu',
     version = '',
   } = await readPackageJSON(root);
 
@@ -22,17 +24,24 @@ async function viteLicensePlugin(
     enforce: 'post',
     generateBundle: {
       handler(_options, bundle) {
+        const workspace = findMonorepoRoot(root);
+        const license = readFileSync(join(workspace, 'LICENSE'), 'utf8');
+        const copyright = license.match(/^Copyright .+$/m)?.[0];
+        if (!copyright) throw new Error('LICENSE 中缺少项目版权声明');
+        this.emitFile({ type: 'asset', fileName: 'LICENSE', source: license });
+        this.emitFile({
+          type: 'asset',
+          fileName: 'THIRD_PARTY_NOTICES',
+          source: readFileSync(join(workspace, 'THIRD_PARTY_NOTICES'), 'utf8'),
+        });
         const date = dateUtil().format('YYYY-MM-DD ');
         const copyrightText = `/*!
-  * Vben Admin
+  * ${name}
   * Version: ${version}
-  * Author: vben
-  * Copyright (C) 2024 Vben
-  * License: MIT License
   * Description: ${description}
   * Date Created: ${date}
-  * Homepage: ${homepage}
-  * Contact: ann.vben@gmail.com
+  * ${copyright}
+  * MIT License. See LICENSE and THIRD_PARTY_NOTICES.
 */
               `.trim();
 

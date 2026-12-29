@@ -3,7 +3,7 @@
 // 本包的程序（不经过 src/index.ts barrel）同样激活该增强。
 import '@youxu-core/typings';
 
-export interface VbenAdminProAppConfigRaw {
+export interface YouxuAdminAppConfigRaw {
   VITE_GLOB_API_URL: string;
   VITE_GLOB_AUTH_DINGDING_CLIENT_ID: string;
   VITE_GLOB_AUTH_DINGDING_CORP_ID: string;
@@ -29,6 +29,6 @@ export interface ApplicationConfig {
 
 declare global {
   interface Window {
-    _VBEN_ADMIN_PRO_APP_CONF_: VbenAdminProAppConfigRaw;
+    _YOUXU_ADMIN_APP_CONF_: YouxuAdminAppConfigRaw;
   }
 }

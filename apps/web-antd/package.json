@@ -1,5 +1,6 @@
 {
   "name": "@youxu/web-antd",
+  "description": "有序 Youxu 管理端",
   "version": "5.8.0",
   "license": "MIT",
   "type": "module",

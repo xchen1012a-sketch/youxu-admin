@@ -36,6 +36,7 @@ import {
   updateNotifyMessageRead,
 } from '#/api/system/notify/message';
 import { getSimpleTenantList } from '#/api/system/tenant';
+import { messagePreview } from '#/components/notify-content';
 import { $t } from '#/locales';
 import { router } from '#/router';
 import { useAuthStore } from '#/store';
@@ -85,7 +86,7 @@ async function handleNotificationGetList() {
     date: formatDateTime(item.createTime) as string,
     isRead: false,
     id: item.id,
-    message: item.templateContent,
+    message: messagePreview(item),
     title: item.templateNickname,
   }));
 }

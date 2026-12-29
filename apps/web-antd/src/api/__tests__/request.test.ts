@@ -1,28 +1,19 @@
 import type { AxiosResponse, InternalAxiosRequestConfig } from '@youxu/request';
 
+import { useAccessStore } from '@youxu/stores';
+
+import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { refreshTokenApi } from '../core';
+import { createQrcode, getAuthPermissionInfoApi } from '../core/auth';
 import { requestClient } from '../request';
 
-const accessStore = vi.hoisted(() => {
-  const store = {
-    accessToken: 'old-token',
-    isAccessChecked: true,
-    refreshToken: 'refresh-token',
-    setAccessToken: (token: string) => {
-      store.accessToken = token;
-    },
-    setLoginExpired: () => {},
-    tenantId: undefined,
-    visitTenantId: undefined,
-  };
-  return store;
-});
+const logout = vi.hoisted(() => vi.fn());
 const messageError = vi.hoisted(() => vi.fn());
 
 vi.mock('@youxu/hooks', () => ({
-  isTenantEnable: () => false,
+  isTenantEnable: () => true,
   useAppConfig: () => ({ apiURL: '/admin-api' }),
 }));
 vi.mock('@youxu/locales', () => ({
@@ -38,7 +29,6 @@ vi.mock('@youxu/preferences', () => ({
     },
   },
 }));
-vi.mock('@youxu/stores', () => ({ useAccessStore: () => accessStore }));
 vi.mock('@youxu/utils', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@youxu/utils')>()),
   createApiEncrypt: () => ({
@@ -48,7 +38,7 @@ vi.mock('@youxu/utils', async (importOriginal) => ({
   }),
 }));
 vi.mock('ant-design-vue', () => ({ message: { error: messageError } }));
-vi.mock('#/store', () => ({ useAuthStore: () => ({ logout: vi.fn() }) }));
+vi.mock('#/store', () => ({ useAuthStore: () => ({ logout }) }));
 vi.mock('../core', () => ({ refreshTokenApi: vi.fn() }));
 
 type MockResponse = { body: string; headers: Record<string, string> };
@@ -76,14 +66,150 @@ async function downloadText() {
   return blob.text();
 }
 
-describe('download json response', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    adapter.mockReset();
-    accessStore.accessToken = 'old-token';
-    requestClient.instance.defaults.adapter = adapter;
+beforeEach(() => {
+  vi.clearAllMocks();
+  adapter.mockReset();
+  vi.mocked(refreshTokenApi).mockReset();
+  setActivePinia(createPinia());
+  const access = useAccessStore();
+  access.setAccessToken('old-token');
+  access.setRefreshToken('refresh-token');
+  access.setTenantId(1);
+  requestClient.instance.defaults.adapter = adapter;
+});
+
+describe('session isolation', () => {
+  it('区分普通请求、本人权限和匿名扫码的租户及身份', async () => {
+    useAccessStore().setVisitTenantId(22);
+    const sent: Record<string, unknown>[] = [];
+    adapter.mockImplementation(async (config: InternalAxiosRequestConfig) => {
+      sent.push(config.headers.toJSON());
+      return { config, data: { code: 0, data: {} }, headers: {}, status: 200 };
+    });
+
+    await requestClient.get('/system/user/simple-list');
+    await getAuthPermissionInfoApi();
+    await createQrcode();
+
+    expect(sent[0]).toMatchObject({
+      'tenant-id': '1',
+      'visit-tenant-id': '22',
+      Authorization: 'Bearer old-token',
+    });
+    expect(sent[1]).toMatchObject({
+      'tenant-id': '1',
+      Authorization: 'Bearer old-token',
+    });
+    expect(sent[1]).not.toHaveProperty('visit-tenant-id');
+    expect(sent[2]).toHaveProperty('tenant-id', '1');
+    expect(sent[2]).not.toHaveProperty('visit-tenant-id');
+    expect(sent[2]).not.toHaveProperty('Authorization');
   });
 
+  it.each(['success', 'failure'])(
+    'isolates late refresh %s and its queue from the new session',
+    async (outcome) => {
+      const access = useAccessStore();
+      let finish!: () => void;
+      vi.mocked(refreshTokenApi).mockImplementationOnce(
+        () =>
+          new Promise((resolve, reject) => {
+            finish = () => {
+              if (outcome === 'failure') {
+                reject(new Error('expired'));
+              } else {
+                resolve({ data: { data: { accessToken: 'stale' } } } as any);
+              }
+            };
+          }),
+      );
+      adapter.mockImplementation(
+        async (config: InternalAxiosRequestConfig) => ({
+          config,
+          data:
+            config.headers.Authorization === 'Bearer fresh'
+              ? { code: 0, data: true }
+              : { code: 401 },
+          headers: {},
+          status: 200,
+        }),
+      );
+
+      const first = requestClient.post('/first');
+      const queued = requestClient.post('/queued');
+      await vi.waitFor(() => expect(refreshTokenApi).toHaveBeenCalledTimes(1));
+      access.$reset();
+      access.setAccessToken('second-token');
+      access.setRefreshToken('second-refresh');
+      vi.mocked(refreshTokenApi).mockResolvedValueOnce({
+        data: { data: { accessToken: 'fresh' } },
+      } as any);
+      const second = requestClient.post('/second');
+      const results = Promise.allSettled([first, queued, second]);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      finish();
+      expect(await results).toMatchObject([
+        { status: 'rejected', reason: { name: 'CanceledError' } },
+        { status: 'rejected', reason: { name: 'CanceledError' } },
+        { status: 'fulfilled', value: true },
+      ]);
+      expect(access.accessToken).toBe('fresh');
+      expect(adapter.mock.calls.map(([config]) => config.url)).toEqual([
+        '/first',
+        '/queued',
+        '/second',
+        '/second',
+      ]);
+      expect(refreshTokenApi).toHaveBeenCalledTimes(2);
+      expect(logout).not.toHaveBeenCalled();
+      expect(messageError).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(['account', 'tenant', 'visitTenant'])(
+    'discards a late 401 after changing %s',
+    async (change) => {
+      const access = useAccessStore();
+      adapter.mockImplementationOnce((config: InternalAxiosRequestConfig) => {
+        if (change === 'account') {
+          access.$reset();
+          access.setAccessToken('second-token');
+          access.setRefreshToken('second-refresh');
+        } else if (change === 'tenant') {
+          access.setTenantId(2);
+        } else {
+          access.setVisitTenantId(2);
+        }
+        return Promise.resolve({
+          config,
+          data: { code: 401 },
+          headers: {},
+          status: 200,
+        });
+      });
+      adapter.mockResolvedValueOnce({
+        config: {},
+        data: { code: 0, data: true },
+        headers: {},
+        status: 200,
+      });
+      vi.mocked(refreshTokenApi).mockResolvedValue({
+        data: { data: { accessToken: 'new-token' } },
+      } as any);
+      await expect(
+        requestClient.put('/save', { name: 'old' }),
+      ).rejects.toMatchObject({
+        name: 'CanceledError',
+      });
+      expect(adapter).toHaveBeenCalledTimes(1);
+      expect(refreshTokenApi).not.toHaveBeenCalled();
+      expect(logout).not.toHaveBeenCalled();
+      expect(messageError).not.toHaveBeenCalled();
+    },
+  );
+});
+
+describe('download json response', () => {
   it('keeps json with charset as original bytes', async () => {
     const body = '{\n  "name": "demo"\n}';
     mockResponses({ body, headers: { 'content-type': JSON_UTF8 } });

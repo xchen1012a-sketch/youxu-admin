@@ -67,6 +67,15 @@ function setupAccessGuard(router: Router) {
       return true;
     }
 
+    const loginRedirect = () => ({
+      path: LOGIN_PATH,
+      query:
+        to.fullPath === preferences.app.defaultHomePath
+          ? {}
+          : { redirect: encodeURIComponent(to.fullPath) },
+      replace: true,
+    });
+
     // accessToken 检查
     if (!accessStore.accessToken) {
       // 明确声明忽略权限访问权限，则可以访问
@@ -74,20 +83,7 @@ function setupAccessGuard(router: Router) {
         return true;
       }
 
-      // 没有访问权限，跳转登录页面
-      if (to.fullPath !== LOGIN_PATH) {
-        return {
-          path: LOGIN_PATH,
-          // 如不需要，直接删除 query
-          query:
-            to.fullPath === preferences.app.defaultHomePath
-              ? {}
-              : { redirect: encodeURIComponent(to.fullPath) },
-          // 携带当前跳转的页面，登录后重新跳转该页面
-          replace: true,
-        };
-      }
-      return to;
+      return to.fullPath === LOGIN_PATH ? to : loginRedirect();
     }
 
     // 是否已经生成过动态路由
@@ -96,6 +92,7 @@ function setupAccessGuard(router: Router) {
     }
 
     // 加载字典数据：与用户、菜单加载并行；无缓存时在放行路由前等待，保证页面 schema 同步取到 options
+    const { sessionVersion } = accessStore;
     const dictLoading = preloadDicts();
 
     // 生成路由表
@@ -111,6 +108,9 @@ function setupAccessGuard(router: Router) {
         if (authPermissionInfo) {
           userInfo = authPermissionInfo.user;
         }
+      } catch {
+        // 启动凭据已撤销时回到登录页；若已有新的会话，只取消这次导航。
+        return accessStore.accessToken ? false : loginRedirect();
       } finally {
         loading();
       }
@@ -127,6 +127,9 @@ function setupAccessGuard(router: Router) {
 
     // 保存菜单信息和路由信息
     await dictLoading;
+    if (accessStore.sessionVersion !== sessionVersion) {
+      return false;
+    }
     accessStore.setAccessMenus(accessibleMenus);
     accessStore.setAccessRoutes(accessibleRoutes);
     accessStore.setIsAccessChecked(true);

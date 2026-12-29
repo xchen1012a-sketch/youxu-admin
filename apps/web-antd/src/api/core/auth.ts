@@ -58,6 +58,7 @@ export interface AuthSmsLoginReqVO {
 
 /** 注册接口参数 */
 export interface AuthRegisterReqVO {
+  nickname: string;
   username: string;
   password: string;
   captchaVerification: string;

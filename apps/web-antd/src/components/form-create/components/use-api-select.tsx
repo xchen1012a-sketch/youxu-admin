@@ -69,9 +69,9 @@ function parseOptions(props: Record<string, any>, data: any) {
   if (!!data && Array.isArray(data)) {
     return parseOptions0(props, data);
   }
-  // 情况三：不是 youxu-vue-pro 标准返回
+  // 情况三：不是 Youxu 标准返回
   console.warn(
-    `接口[${props.url}] 返回结果不是 youxu-vue-pro 标准返回建议采用自定义解析函数处理`,
+    `接口[${props.url}] 返回结果不是 Youxu 标准返回建议采用自定义解析函数处理`,
   );
   return [];
 }

@@ -7,6 +7,7 @@ import { useRouter } from 'vue-router';
 import { confirm } from '@youxu/common-ui';
 import { DICT_TYPE, SystemUserSocialTypeEnum } from '@youxu/constants';
 import { getDictLabel } from '@youxu/hooks';
+import { SvgDingDingIcon, SvgWeChatIcon } from '@youxu/icons';
 import {
   buildSocialRedirectUri,
   clearSocialCallback,
@@ -14,7 +15,7 @@ import {
   getSocialCallback,
 } from '@youxu/utils';
 
-import { Button, Card, Image, message } from 'ant-design-vue';
+import { Button, Card, message } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { socialAuthRedirect } from '#/api/core/auth';
@@ -182,13 +183,12 @@ onMounted(bindSocial);
       >
         <Card v-for="item in allBindList" :key="item.type" class="!mb-2">
           <div class="flex w-full items-center gap-4">
-            <Image
-              :src="item.img"
-              :width="40"
-              :height="40"
-              :alt="item.title"
-              :preview="false"
+            <SvgDingDingIcon
+              v-if="item.type === SystemUserSocialTypeEnum.DINGTALK.type"
+              class="size-10 shrink-0"
+              aria-hidden="true"
             />
+            <SvgWeChatIcon v-else class="size-10 shrink-0" aria-hidden="true" />
             <div class="flex flex-1 items-center justify-between">
               <div class="flex flex-col">
                 <h4 class="mb-1 text-sm text-black/85 dark:text-white/85">

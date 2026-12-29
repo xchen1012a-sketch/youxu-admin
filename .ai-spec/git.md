@@ -4,3 +4,7 @@
 2. 获准提交时按文件选择同一目的的更改。核对 `git diff --cached` 和 `git diff --cached --check`，包括依赖声明、锁文件和新增文件，按[验证要求](verification.md)检查后再提交。
 3. 提交说明遵循 [Commitlint 配置](../.commitlintrc.js)，说明目的、兼容范围和验证结果。检查 [Lefthook](../lefthook.yml) 自动修复后的暂存内容；钩子失败要修复后重试，不关闭规则或绕过钩子。
 4. 独立维护本仓历史。配套交付时核对两端目标提交、标签和兼容关系；执行权限见[依据与授权](principles.md#依据与授权)。
+
+## 许可与交付范围
+
+自有代码的许可与署名以本仓 [LICENSE](../LICENSE) 为准。第三方声明单列在 [THIRD_PARTY_NOTICES](../THIRD_PARTY_NOTICES)，保留依赖及资源自带的声明。核对包清单与[构建插件](../internal/vite-config/src/plugins/license.ts)；入口版权头取自主许可，两个声明文件随构建产物交付。本地构建或生成源码包不等于发布。
